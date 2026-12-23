@@ -1,0 +1,68 @@
+rules_version = '2';
+// Click.Collect security rules
+// - Only signed-in users with a confirmed email can use the database.
+// - A project's data is open only to its creator (owner) and to people the owner approved (acl).
+// - Someone who asked to join can see the project's name and team list, and nothing else, until approved.
+// - Each person's own settings, project list and feedback are private to them.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.uid; }
+    function proj(c) { return get(/databases/$(database)/documents/projects/$(c)); }
+    function isOwner(c) { return proj(c).data.owner == me(); }
+    function approved(c) { return exists(/databases/$(database)/documents/projects/$(c)/acl/$(me())); }
+    function member(c) { return isOwner(c) || approved(c); }
+    function asked(c) { return exists(/databases/$(database)/documents/projects/$(c)/members/$(me())); }
+    function isDev() { return signedIn() && request.auth.token.email == 'clicktoimprove@gmail.com'; }
+
+    // Project root: readable by ID so people can ask to join; only the team can change it; the owner never changes.
+    match /projects/{c} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.owner == me();
+      allow update: if signedIn() && member(c) && request.resource.data.owner == resource.data.owner;
+      allow delete: if false;
+
+      // Who is approved: written only by the project owner (the project manager).
+      match /acl/{u} {
+        allow read: if signedIn() && (u == me() || member(c));
+        allow write: if signedIn() && isOwner(c);
+      }
+
+      // Join requests and team list.
+      match /members/{u} {
+        allow get: if signedIn() && (u == me() || member(c) || asked(c));
+        allow list: if signedIn() && (member(c) || asked(c));
+        allow create, update: if signedIn() && (u == me() || isOwner(c));
+        allow delete: if false;
+      }
+
+      // Everything else in the project: activities, logs, safety, crew, materials, photos, cutoff, recognition.
+      match /{col}/{doc} {
+        allow read, write: if signedIn() && col != 'acl' && col != 'members' && member(c);
+      }
+    }
+
+    // Personal settings and project list.
+    match /data/users/{u}/{rest=**} {
+      allow read, write: if signedIn() && u == me();
+    }
+
+    // Public display names, so teammates see each other's names.
+    match /pub/{u} {
+      allow read: if signedIn();
+      allow write: if signedIn() && u == me();
+    }
+
+    // Click.To.Improve feedback: private to the sender; the developer account can read it and reply.
+    match /feedback/{u} {
+      allow read, write: if signedIn() && u == me();
+      allow read: if isDev();
+      match /{sub}/{id} {
+        allow read, write: if signedIn() && u == me();
+        allow read, update: if isDev();
+      }
+    }
+  }
+}
