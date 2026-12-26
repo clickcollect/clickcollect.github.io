@@ -610,7 +610,10 @@ function vAuth() {
   </div>
   <div class="card" style="border-color:var(--or);max-width:560px;width:100%;margin-inline:auto"><span class="chip w" style="width:max-content">For testers</span><h2>Try it without an account</h2>
     <p class="mute" style="margin:0">Explore Nile Micro FAB-1, an illustrative semiconductor fab, as its project manager. Demo changes stay on this device.</p>
-    <button class="btn" data-a="demoStart" style="width:max-content">Open the demo as project manager</button></div>`;
+    <button class="btn" data-a="demoStart" style="width:max-content">Open the demo as project manager</button></div>
+  <div class="card" style="max-width:560px;width:100%;margin-inline:auto"><h2>Excel templates</h2>
+    <p class="mute" style="margin:0">Preparing a project? Download the P6 entry template (activities and the fields the app needs) and the materials setup template, then fill them in before you create your project.</p>
+    <div class="row"><button class="btn" data-a="downloadTemplate">${S.dl === 'busy' ? 'Preparing…' : 'P6 entry template (Excel)'}</button><button class="btn" data-a="downloadMatTemplate">${S.dl === 'mbusy' ? 'Preparing…' : 'Materials setup template (Excel)'}</button></div></div>`;
 }
 function vVerify() {
   return `<div class="card" style="max-width:560px;width:100%;margin-inline:auto"><h2>Confirm your email</h2>
@@ -750,6 +753,7 @@ Object.assign(AR, {
   'Could not send the request. Check the project ID and your connection.':'تعذّر إرسال الطلب. تحقق من رقم المشروع ومن الاتصال.',
   'Could not create the project. Check your connection and try again.':'تعذّر إنشاء المشروع. تحقق من الاتصال وحاول مرة أخرى.',
   'Could not delete everything. Email clicktoimprove@gmail.com and we will finish it within 30 days.':'تعذّر حذف كل شيء. راسل clicktoimprove@gmail.com وسننهي الحذف خلال 30 يومًا.',
+  'Excel templates':'قوالب Excel', 'Preparing a project? Download the P6 entry template (activities and the fields the app needs) and the materials setup template, then fill them in before you create your project.':'تجهّز مشروعًا؟ نزّل قالب إدخال P6 (الأنشطة والحقول التي يحتاجها التطبيق) وقالب إعداد المواد، واملأهما قبل إنشاء مشروعك.', 'P6 entry template (Excel)':'قالب إدخال P6 (Excel)', 'Materials setup template (Excel)':'قالب إعداد المواد (Excel)', 'Preparing…':'جارٍ التجهيز…',
   'This account has been disabled':'تم تعطيل هذا الحساب', 'This email already has an account. Sign in with your password.':'لهذا البريد حساب بالفعل. سجّل الدخول بكلمة المرور.'
 });
 
